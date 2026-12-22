@@ -1,0 +1,158 @@
+import nodemailer from "nodemailer";
+import { parseUA, getIP, getGeo } from "@/lib/device";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+// very small in-memory rate limit (per server instance)
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now();
+  const arr = (hits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  arr.push(now);
+  hits.set(ip, arr);
+  return arr.length > 6;
+}
+
+// strip control chars / line breaks (prevents email header injection) and cap length
+const clean = (v, n = 200) =>
+  String(v ?? "")
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .trim()
+    .slice(0, n);
+
+const fmtDate = (v) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : clean(v, 20);
+};
+
+const IST = (ts) =>
+  ts
+    ? new Date(ts).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }) + " IST"
+    : "";
+
+export async function POST(req) {
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  // bots fill the hidden field - pretend success
+  if (body.website) return Response.json({ ok: true });
+
+  const ip = getIP(req.headers);
+  if (limited(ip || "unknown")) {
+    return Response.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+
+  const name = clean(body.name, 80);
+  const mobile = clean(body.mobile, 20);
+  const email = clean(body.email, 120);
+  const hotel = clean(body.hotel, 120);
+  const amount = clean(body.amount, 20);
+
+  if (!name || !hotel) return Response.json({ error: "Please fill in all fields." }, { status: 400 });
+  if (!/^[0-9+ ]{10,14}$/.test(mobile))
+    return Response.json({ error: "Please enter a valid mobile number." }, { status: 400 });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
+  if (!(Number(amount) > 0))
+    return Response.json({ error: "Please enter a valid amount." }, { status: 400 });
+
+  const ua = req.headers.get("user-agent") || "";
+  const dev = parseUA(ua);
+  const geo = await getGeo(req.headers, ip);
+  const c = body.client || {};
+  const pages = (Array.isArray(c.pages) ? c.pages : []).slice(-15).reverse();
+
+  const line = "----------------------------------------";
+  const lines = [
+    `New "Hotel Bill For Claim" request from hotelbill.in:`,
+    ``,
+    `Name: ${name}`,
+    `Mobile: ${mobile}`,
+    `Email: ${email}`,
+    `Hotel Name: ${hotel}`,
+    `Check-in Date: ${fmtDate(body.checkin)}`,
+    `Check-out Date: ${fmtDate(body.checkout)}`,
+    `Billing Amount: ${amount}`,
+    `Form Source: ${clean(body.source, 100)}`,
+    `Submitted At: ${IST(Date.now())}`,
+    ``,
+    line,
+    `CUSTOMER DEVICE & LOCATION INFORMATION`,
+    line,
+    ``,
+    `IP Address: ${ip || "Unknown"}`,
+    ``,
+    `Approximate City: ${geo.city || "Unknown"}`,
+    `State / Region: ${geo.region || "Unknown"}`,
+    `Country: ${geo.country || "Unknown"}`,
+    geo.isp ? `Internet Provider: ${geo.isp}` : null,
+    ``,
+    `Browser: ${dev.browser}`,
+    `Operating System: ${dev.os}`,
+    `Device Type: ${dev.device}`,
+    dev.model ? `Device Model: ${dev.model}` : null,
+    c.screen ? `Screen: ${clean(c.screen, 80)}` : null,
+    c.language ? `Language: ${clean(c.language, 20)}` : null,
+    c.timezone ? `Timezone: ${clean(c.timezone, 40)}` : null,
+    c.connection ? `Connection: ${clean(c.connection, 10)}` : null,
+    ``,
+    line,
+    `VISITOR JOURNEY ON YOUR SITE`,
+    line,
+    ``,
+    `First Visit: ${IST(c.firstVisit) || "Unknown"}`,
+    `Landing Page: ${clean(c.landing, 300) || "Unknown"}`,
+    `Came From (Referrer): ${clean(c.referrer, 300) || "Direct / none"}`,
+    `Form Submitted On: ${clean(c.pageUrl, 300) || "Unknown"}`,
+    ``,
+    `Recent Pages Visited (latest first):`,
+    ...(pages.length
+      ? pages.map(
+          (p, i) =>
+            `${i + 1}. ${clean(p.u, 300)}${p.d ? `  [${clean(p.d, 80)}]` : ""}${p.t ? `  - ${IST(p.t)}` : ""}`
+        )
+      : ["(no page history available)"]),
+    ``,
+    line,
+  ].filter((l) => l !== null);
+
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_TO, MAIL_FROM } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !MAIL_TO) {
+    console.error("Mail env vars missing. Quote was:\n" + lines.join("\n"));
+    return Response.json({ error: "Email is not configured on the server yet." }, { status: 500 });
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: Number(SMTP_PORT) || 465,
+      secure: (Number(SMTP_PORT) || 465) === 465,
+      auth: { user: SMTP_USER, pass: SMTP_PASS },
+    });
+    await transporter.sendMail({
+      from: MAIL_FROM || SMTP_USER,
+      to: MAIL_TO,
+      replyTo: email,
+      subject: `Hotel Bill For Claim Request - ${name}`,
+      text: lines.join("\n"),
+    });
+    return Response.json({ ok: true });
+  } catch (err) {
+    console.error("Mail error:", err);
+    return Response.json({ error: "Could not send your request. Please call us instead." }, { status: 500 });
+  }
+}
