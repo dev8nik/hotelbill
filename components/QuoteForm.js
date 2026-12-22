@@ -1,11 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bed, Calendar, Rupee, Download, User, PhoneIcon, MailIcon } from "./FormIcons";
 import { readTrail } from "./PageTracker";
 
+const getTicket = () =>
+  fetch("/api/quote", { cache: "no-store" })
+    .then((r) => r.json())
+    .then((j) => j.ticket || "")
+    .catch(() => "");
+
 export default function QuoteForm({ source = "Home page - Generate Hotel Bill", title = true }) {
   const [state, setState] = useState({ status: "idle", msg: "" });
+  const ticket = useRef("");
+
+  useEffect(() => {
+    getTicket().then((t) => (ticket.current = t));
+  }, []);
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -29,18 +40,29 @@ export default function QuoteForm({ source = "Home page - Generate Hotel Bill", 
     };
 
     try {
-      const res = await fetch("/api/quote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source, client }),
-      });
-      const json = await res.json().catch(() => ({}));
+      const send = async () => {
+        const res = await fetch("/api/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...data, source, client, ticket: ticket.current }),
+        });
+        return { res, json: await res.json().catch(() => ({})) };
+      };
+      let { res, json } = await send();
+      if (json.retry) {
+        // ticket missing or expired (page was open for hours): get a new one and try once more
+        ticket.current = await getTicket();
+        await new Promise((r) => setTimeout(r, 3500));
+        ({ res, json } = await send());
+      }
       if (!res.ok) throw new Error(json.error || "Something went wrong. Please try again.");
       form.reset();
       setState({ status: "ok", msg: "Thank you! We received your request and will contact you shortly." });
     } catch (err) {
       setState({ status: "err", msg: err.message });
     }
+    // new ticket for the next submit
+    getTicket().then((t) => (ticket.current = t));
   }
 
   return (

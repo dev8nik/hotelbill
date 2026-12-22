@@ -1,18 +1,9 @@
 import nodemailer from "nodemailer";
 import { parseUA, getIP, getGeo } from "@/lib/device";
+import { newTicket, ticketOk, markTicketUsed, limited, hasLink } from "@/lib/spam";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-// very small in-memory rate limit (per server instance)
-const hits = new Map();
-function limited(ip) {
-  const now = Date.now();
-  const arr = (hits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
-  arr.push(now);
-  hits.set(ip, arr);
-  return arr.length > 6;
-}
 
 // strip control chars / line breaks (prevents email header injection) and cap length
 const clean = (v, n = 200) =>
@@ -40,6 +31,11 @@ const IST = (ts) =>
       }) + " IST"
     : "";
 
+// the form asks for a signed ticket when it opens and sends it back with the request
+export function GET() {
+  return Response.json({ ticket: newTicket() }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(req) {
   let body;
   try {
@@ -48,13 +44,16 @@ export async function POST(req) {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || req.headers.get("sec-fetch-site") === "cross-site")
+    return Response.json({ error: "Invalid request." }, { status: 400 });
+
   // bots fill the hidden field - pretend success
   if (body.website) return Response.json({ ok: true });
 
   const ip = getIP(req.headers);
-  if (limited(ip || "unknown")) {
-    return Response.json({ error: "Too many requests. Please try again later." }, { status: 429 });
-  }
+  // no ticket, too fast, or too old - the form gets a new ticket and retries by itself
+  if (!ticketOk(body.ticket))
+    return Response.json({ error: "Please wait a few seconds and try again.", retry: true }, { status: 400 });
 
   const name = clean(body.name, 80);
   const mobile = clean(body.mobile, 20);
@@ -70,11 +69,23 @@ export async function POST(req) {
   if (!(Number(amount) > 0))
     return Response.json({ error: "Please enter a valid amount." }, { status: 400 });
 
+  if (hasLink(name) || hasLink(hotel))
+    return Response.json({ error: "Please remove links from the name and hotel fields." }, { status: 400 });
+
+  // limits per 10 minutes: visitor, mobile, email, and a total cap so the inbox can never be flooded
+  if (
+    limited(`ip:${ip || "unknown"}`, 6) ||
+    limited(`m:${mobile.replace(/\D/g, "").slice(-10)}`, 4) ||
+    limited(`e:${email.toLowerCase()}`, 4) ||
+    limited("all", 20)
+  )
+    return Response.json({ error: "Too many requests. Please try again later or call us." }, { status: 429 });
+
   const ua = req.headers.get("user-agent") || "";
   const dev = parseUA(ua);
   const geo = await getGeo(req.headers, ip);
   const c = body.client || {};
-  const pages = (Array.isArray(c.pages) ? c.pages : []).slice(-15).reverse();
+  const pages = (Array.isArray(c.pages) ? c.pages : []).filter((p) => p && typeof p === "object").slice(-15).reverse();
 
   const line = "----------------------------------------";
   const lines = [
@@ -150,6 +161,7 @@ export async function POST(req) {
       subject: `Hotel Bill For Claim Request - ${name}`,
       text: lines.join("\n"),
     });
+    markTicketUsed(body.ticket);
     return Response.json({ ok: true });
   } catch (err) {
     console.error("Mail error:", err);

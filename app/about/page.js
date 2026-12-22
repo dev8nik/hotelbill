@@ -1,4 +1,5 @@
 import { Section, PageHero, Cards, Checks, Stats, Chips, Accordion, Reviews, CtaBand } from "@/components/Sections";
+import { Split } from "@/components/Photos";
 import * as C from "@/lib/content";
 
 export const metadata = {
@@ -12,12 +13,14 @@ export default function About() {
     <>
       <PageHero title="About HotelBill" sub="Pune's friendly helper for hotel bills and travel claims." />
 
-      <Section title="Our Story" narrow>
+      <Section title="Our Story">
+        <Split name="lobby">
         <p className="prose">
           HotelBill started with a simple observation in Pune: business travellers spend hours chasing paperwork
           for a hotel claim that should take minutes. We built a light, easy service that turns your stay details
           into a clean, claim-ready bill and supports you until your reimbursement is done.
         </p>
+        </Split>
       </Section>
 
       <Section tone="pink" title="Mission & Vision">

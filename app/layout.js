@@ -28,7 +28,9 @@ export const metadata = {
     siteName: SITE.name,
     locale: "en_IN",
     type: "website",
+    images: [{ url: "/images/hotel-building-exterior.jpg", width: 1262, height: 946, alt: "HotelBill - hotel bill support for travel claims in Pune" }],
   },
+  twitter: { card: "summary_large_image" },
   other: { "geo.region": "IN-MH", "geo.placename": "Pune", "geo.position": "18.5204;73.8567", ICBM: "18.5204, 73.8567" },
 };
 
@@ -37,6 +39,7 @@ const localBusiness = {
   "@type": "LocalBusiness",
   name: SITE.name,
   url: SITE.url,
+  image: `${SITE.url}/images/hotel-building-exterior.jpg`,
   telephone: SITE.phone,
   email: SITE.email,
   address: { "@type": "PostalAddress", addressLocality: "Pune", addressRegion: "Maharashtra", addressCountry: "IN" },

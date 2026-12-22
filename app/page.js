@@ -1,12 +1,13 @@
 import Link from "next/link";
 import QuoteForm from "@/components/QuoteForm";
 import {
-  Bolt, Shield, Cloud, Headset, Check, Doc, Bed, Arrow, Plane, Bell, Bag, Star,
+  Bolt, Shield, Cloud, Headset, Check, Doc, Bed, Arrow, Bell, Bag, Star,
 } from "@/components/Icons";
 import { LogoMark } from "@/components/Logo";
 import {
   Section, Cards, Checks, Stats, Chips, Accordion, Reviews, Plans, CompareTable, Guides,
 } from "@/components/Sections";
+import { FillPhoto, Split } from "@/components/Photos";
 import * as C from "@/lib/content";
 
 const features = [
@@ -29,8 +30,9 @@ export default function Home() {
     <>
       {/* 1. HERO */}
       <section className="hero">
-        <div className="hero-art" aria-hidden />
-        <Plane className="hero-plane" width={46} height={46} />
+        <div className="hero-art">
+          <FillPhoto name="hotel" eager sizes="(max-width: 760px) 100vw, 62vw" position="center 25%" />
+        </div>
         <div className="wrap hero-in">
           <div className="hero-copy">
             <span className="pill">Hotel Bill Claim in Pune</span>
@@ -79,7 +81,9 @@ export default function Home() {
         <div className="gen-form">
           <QuoteForm />
         </div>
-        <div className="gen-room" aria-hidden />
+        <div className="gen-room">
+          <FillPhoto name="room" sizes="(max-width: 1060px) 1px, 760px" />
+        </div>
         <div className="invoice-wrap">
           <div className="invoice">
             <div className="inv-top">
@@ -168,7 +172,9 @@ export default function Home() {
 
       {/* 11. BILL INCLUDES */}
       <Section tone="pink" title="What Your Hotel Bill Includes" sub="A clear, claim-ready layout with every detail finance teams look for.">
-        <Checks items={C.billIncludes} cols={2} />
+        <Split name="paperwork">
+          <Checks items={C.billIncludes} cols={1} />
+        </Split>
       </Section>
 
       {/* 12. COMPARE */}
