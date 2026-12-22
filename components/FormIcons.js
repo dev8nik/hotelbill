@@ -1,4 +1,4 @@
-import { Bed, Calendar, Rupee, Download, Phone, Mail } from "./Icons";
+import { Bed, Calendar, Rupee, Phone, Mail } from "./Icons";
 
 const base = {
   viewBox: "0 0 24 24",
@@ -17,4 +17,4 @@ export const User = (p) => (
   </svg>
 );
 
-export { Bed, Calendar, Rupee, Download, Phone as PhoneIcon, Mail as MailIcon };
+export { Bed, Calendar, Rupee, Phone as PhoneIcon, Mail as MailIcon };

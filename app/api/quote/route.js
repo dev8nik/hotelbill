@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { parseUA, getIP, getGeo } from "@/lib/device";
+import { SITE } from "@/lib/site";
 import { newTicket, ticketOk, markTicketUsed, limited, hasLink } from "@/lib/spam";
 
 export const runtime = "nodejs";
@@ -61,7 +62,14 @@ export async function POST(req) {
   const hotel = clean(body.hotel, 120);
   const amount = clean(body.amount, 20);
 
-  if (!name || !hotel) return Response.json({ error: "Please fill in all fields." }, { status: 400 });
+  const city = clean(body.city, 60);
+  const need = clean(body.need, 60);
+  const proof = clean(body.proof, 60);
+
+  if (!name || !hotel || !city || !need || !proof)
+    return Response.json({ error: "Please fill in all fields." }, { status: 400 });
+  if (body.agree !== "yes")
+    return Response.json({ error: "Please tick the box to confirm your details are true." }, { status: 400 });
   if (!/^[0-9+ ]{10,14}$/.test(mobile))
     return Response.json({ error: "Please enter a valid mobile number." }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
@@ -69,8 +77,18 @@ export async function POST(req) {
   if (!(Number(amount) > 0))
     return Response.json({ error: "Please enter a valid amount." }, { status: 400 });
 
-  if (hasLink(name) || hasLink(hotel))
-    return Response.json({ error: "Please remove links from the name and hotel fields." }, { status: 400 });
+  const [cin, cout] = [body.checkin, body.checkout].map((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? Date.parse(d) : NaN));
+  if (!(cout > cin))
+    return Response.json({ error: "Check-out must be after check-in. Please correct the dates." }, { status: 400 });
+  // a bill copy is only for a stay that has started; future dates are for new bookings
+  const upcoming = need.startsWith("Hotel for");
+  if (!upcoming && cin > Date.now() + 24 * 60 * 60 * 1000)
+    return Response.json({ error: "Your check-in date is in the future. For a new trip, choose \"Hotel for an upcoming stay\"." }, { status: 400 });
+  if (!upcoming && proof.startsWith("Not needed"))
+    return Response.json({ error: "Please choose the proof of stay you can share." }, { status: 400 });
+
+  if ([name, hotel, city, need, proof].some(hasLink))
+    return Response.json({ error: "Please remove links from the form." }, { status: 400 });
 
   // limits per 10 minutes: visitor, mobile, email, and a total cap so the inbox can never be flooded
   if (
@@ -89,15 +107,19 @@ export async function POST(req) {
 
   const line = "----------------------------------------";
   const lines = [
-    `New "Hotel Bill For Claim" request from hotelbill.in:`,
+    `New "Hotel Bill For Claim" request from ${SITE.domain}:`,
     ``,
     `Name: ${name}`,
     `Mobile: ${mobile}`,
     `Email: ${email}`,
+    `Request Type: ${need}`,
     `Hotel Name: ${hotel}`,
+    `Hotel City: ${city}`,
     `Check-in Date: ${fmtDate(body.checkin)}`,
     `Check-out Date: ${fmtDate(body.checkout)}`,
-    `Billing Amount: ${amount}`,
+    `Amount Paid / Budget: ${amount}`,
+    `Proof Available: ${proof}`,
+    `Confirmed Details Are True: Yes`,
     `Form Source: ${clean(body.source, 100)}`,
     `Submitted At: ${IST(Date.now())}`,
     ``,

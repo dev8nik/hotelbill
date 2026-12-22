@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE } from "@/lib/site";
+
 
 export function LogoMark({ size = 56, light = false }) {
   const stroke = light ? "#fff" : "#c8102e";
@@ -17,13 +17,13 @@ export function LogoMark({ size = 56, light = false }) {
 
 export default function Logo({ light = false }) {
   return (
-    <Link href="/" className={`logo${light ? " logo-light" : ""}`} aria-label={`${SITE.name} home`}>
+    <Link href="/" className={`logo${light ? " logo-light" : ""}`}>
       <LogoMark light={light} />
       <span>
         <b>
           Hotel<i>Bill</i>
         </b>
-        <small>{SITE.tagline}</small>
+        <small>For Claim</small>
       </span>
     </Link>
   );

@@ -16,11 +16,11 @@ export default function Header() {
           </span>
           <span>
             <b>{SITE.phone}</b>
-            <small>Call Us Anytime</small>
+            <small>Call us</small>
           </span>
         </a>
-        <Link href="/#generate" className="btn btn-red btn-sm">
-          Get Free Quote <Arrow width={16} height={16} />
+        <Link href="/contact#request" className="btn btn-red btn-sm">
+          Request Bill Help <Arrow width={16} height={16} />
         </Link>
         <details className="mmenu">
           <summary aria-label="Menu">

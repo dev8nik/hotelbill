@@ -1,4 +1,4 @@
-# HotelBill - Next.js site
+# Hotel Bill For Claim - Next.js site
 
 Lightweight Next.js (App Router, plain CSS, only `nodemailer` as extra dependency).
 
@@ -36,8 +36,9 @@ Photos are free to use under the Unsplash License (credit is optional):
 - `hotel-lobby-reception.jpg` - Maverick Frame (3D render) - unsplash.com/photos/-l1mdvHjaR4
 - `hotel-claim-paperwork.jpg` - Jakub Zerdzicki - unsplash.com/photos/LNnmSumlwO4
 
-Optional customer photos: `user-1.jpg`, `user-2.jpg`, `user-3.jpg` (square, about 200x200). Initials show until added.
-
 ## Editing content
-All page text (services, FAQ, stats, Pune areas, etc.) is in `lib/content.js`. The stats ("10,000+ bills", "4.9/5") are sample numbers - replace them with your real ones.
-Phone, email, WhatsApp, address and domain are in `.env.local`.
+- Home, FAQ and shared text: `lib/content.js`, `app/page.js`
+- Service pages: `lib/services.js`
+- City pages: `lib/cities.js`
+- Blog posts: `lib/blog.js` (copy an entry to add a post; the page and sitemap update by themselves)
+- Phone, email, WhatsApp, address and domain: `.env.local`. If the office address changes, also update it in `app/layout.js`.

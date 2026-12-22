@@ -1,74 +1,46 @@
-import { Section, PageHero, Cards, Checks, Stats, Chips, Accordion, Reviews, CtaBand } from "@/components/Sections";
+import Link from "next/link";
+import { Section, PageHero, Cards, CtaBand } from "@/components/Sections";
 import { Split } from "@/components/Photos";
-import * as C from "@/lib/content";
+import { pageMeta } from "@/lib/seo";
+import { SITE } from "@/lib/site";
 
-export const metadata = {
-  title: "About HotelBill - Hotel Bill & Claim Support in Pune",
-  description: "Learn about HotelBill, a Pune-based service that helps travellers prepare clean hotel bills for company claims.",
-  alternates: { canonical: "/about" },
-};
+export const metadata = pageMeta({
+  title: "About Us: Hotel Bill and Claim Consultants in India",
+  description: "We are a consultancy in Pimpri-Chinchwad that helps guests get hotel bill copies from hotels and understand their company claim process.",
+  path: "/about",
+});
 
 export default function About() {
   return (
     <>
-      <PageHero title="About HotelBill" sub="Pune's friendly helper for hotel bills and travel claims." />
-
-      <Section title="Our Story">
+      <PageHero title={`About ${SITE.name}`} sub="We help hotel guests get the right bill and understand their company's claim process." trail={[{ name: "About", path: "/about" }]} />
+      <Section title="Who we are">
         <Split name="lobby">
-        <p className="prose">
-          HotelBill started with a simple observation in Pune: business travellers spend hours chasing paperwork
-          for a hotel claim that should take minutes. We built a light, easy service that turns your stay details
-          into a clean, claim-ready bill and supports you until your reimbursement is done.
-        </p>
+          <p className="prose">
+            We are a consultancy based in Chikhali, Pimpri-Chinchwad. We have tie-ups with hotels across India. When a
+            guest loses a bill or needs a duplicate, we contact the hotel and ask for a copy from its records.
+          </p>
+          <p className="prose">
+            We also explain how hotel claims work, check papers and help people write to their company. If you have a trip
+            coming up, we can help you book a hotel too.
+          </p>
         </Split>
       </Section>
-
-      <Section tone="pink" title="Mission & Vision">
+      <Section tone="pink" title="How we work">
         <Cards
-          cols={2}
           items={[
-            { e: "🎯", t: "Our Mission", d: "Make hotel claims simple, quick and stress-free for every traveller in Pune." },
-            { e: "🔭", t: "Our Vision", d: "To be the most trusted claim-support name for travellers across India, starting from Pune." },
+            { t: "The hotel issues the bill", d: "We follow up for you. We do not make a bill in a hotel's name." },
+            { t: "Real stays, real amounts", d: "We ask for proof of booking or payment. If the hotel cannot confirm the stay, we stop." },
+            { t: "A clear consultancy fee", d: "We tell you our fee before we start. It is separate from your hotel bill." },
           ]}
         />
       </Section>
-
-      <Section title="HotelBill in Numbers"><Stats items={C.stats} /></Section>
-
-      <Section tone="pink" title="Our Values"><Cards items={C.values} /></Section>
-
-      <Section title="What We Do"><Cards items={C.services} /></Section>
-
-      <Section tone="pink" title="Why We Focus on Pune" sub="One of India's busiest cities for IT, manufacturing and education.">
-        <Cards items={C.hubs} cols={4} />
+      <Section title="What we cannot do" narrow>
+        <p className="prose">
+          We cannot give a bill for a stay that did not happen, raise an amount or change dates. We also cannot promise
+          that a hotel will find an old record or that your company will approve a claim. If you are not sure whether we can help, <Link href="/contact">ask us</Link>.
+        </p>
       </Section>
-
-      <Section title="How We Work"><Cards items={C.process} cols={4} /></Section>
-
-      <Section tone="pink" title="What Makes Us Different"><Cards items={C.different} cols={4} /></Section>
-
-      <Section title="The People Behind HotelBill"><Cards items={C.team} cols={4} /></Section>
-
-      <Section tone="pink" title="Our Quality Checks"><Checks items={C.quality} cols={2} /></Section>
-
-      <Section title="Our Privacy Commitment"><Cards items={C.security} cols={4} /></Section>
-
-      <Section tone="pink" title="Who We Serve"><Cards items={C.audiences} /></Section>
-
-      <Section title="Industries We Work With"><Cards items={C.industries} /></Section>
-
-      <Section tone="pink" title="Service Areas in Pune"><Chips items={C.areas} /></Section>
-
-      <Section title="Built Light and Fast" sub="Technology that works on every phone.">
-        <Checks items={C.techPoints} cols={2} />
-      </Section>
-
-      <Section tone="pink" title="Our Guarantees"><Cards items={C.guarantees} /></Section>
-
-      <Section title="What Customers Say"><Reviews /></Section>
-
-      <Section tone="pink" title="Quick Questions" narrow><Accordion items={C.aboutFaq} /></Section>
-
       <CtaBand />
     </>
   );

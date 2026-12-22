@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Logo from "./Logo";
-import { Phone, Mail, Pin, Plane, Youtube, Facebook, Instagram, Linkedin } from "./Icons";
+import { Phone, Mail, Pin } from "./Icons";
 import { SITE } from "@/lib/site";
+import { services } from "@/lib/services";
+import { cities, cityPath } from "@/lib/cities";
 
 export default function Footer() {
   return (
@@ -9,47 +11,35 @@ export default function Footer() {
       <div className="wrap foot-grid">
         <div className="foot-brand">
           <Logo light />
+          <p>We help hotel guests get their bill from the hotel and understand their company claim.</p>
         </div>
         <div>
-          <h4>Quick Links</h4>
-          <Link href="/">Home</Link>
-          <Link href="/about">About Us</Link>
+          <h2>Services</h2>
+          {Object.entries(services).map(([s, v]) => <Link key={s} href={`/${s}`}>{v.nav}</Link>)}
+        </div>
+        <div>
+          <h2>Popular cities</h2>
+          {cities.slice(0, 7).map((c) => <Link key={c.slug} href={cityPath(c)}>{c.name}</Link>)}
+          <Link href="/cities">All cities</Link>
+        </div>
+        <div>
+          <h2>Company</h2>
+          <Link href="/about">About us</Link>
+          <Link href="/blog">Blog</Link>
           <Link href="/faq">FAQ</Link>
-          <Link href="/contact">Contact Us</Link>
+          <Link href="/contact">Contact us</Link>
+          <Link href="/privacy-policy">Privacy policy</Link>
         </div>
         <div>
-          <h4>Our Services</h4>
-          <Link href="/#generate">Hotel Bill</Link>
-          <Link href="/#how">Claim Support</Link>
-          <Link href="/#generate">Download Bill</Link>
-        </div>
-        <div>
-          <h4>Contact Us</h4>
-          <a href={`tel:${SITE.phoneHref}`} className="ico-line">
-            <Phone width={18} height={18} /> {SITE.phone}
-          </a>
-          <a href={`mailto:${SITE.email}`} className="ico-line">
-            <Mail width={18} height={18} /> {SITE.email}
-          </a>
-          <span className="ico-line">
-            <Pin width={18} height={18} /> {SITE.address}
-          </span>
-        </div>
-        <div>
-          <h4>Follow Us</h4>
-          <div className="social">
-            <a href="#" aria-label="YouTube"><Youtube width={20} height={20} /></a>
-            <a href="#" aria-label="Facebook"><Facebook width={20} height={20} /></a>
-            <a href="#" aria-label="Instagram"><Instagram width={20} height={20} /></a>
-            <a href="#" aria-label="LinkedIn"><Linkedin width={20} height={20} /></a>
-          </div>
+          <h2>Contact</h2>
+          <a href={`tel:${SITE.phoneHref}`} className="ico-line"><Phone width={18} height={18} /> {SITE.phone}</a>
+          <a href={`mailto:${SITE.email}`} className="ico-line"><Mail width={18} height={18} /> {SITE.email}</a>
+          <span className="ico-line"><Pin width={18} height={18} /> {SITE.address}</span>
         </div>
       </div>
       <div className="wrap foot-bottom">
-        <span>© {new Date().getFullYear()} {SITE.name}. All Rights Reserved.</span>
-        <span>
-          Travel Smart. Claim Easy. <Plane width={20} height={20} style={{ verticalAlign: "middle" }} />
-        </span>
+        <span>© {new Date().getFullYear()} {SITE.name}</span>
+        <span>Real stays only. Bills are issued by the hotel.</span>
       </div>
     </footer>
   );

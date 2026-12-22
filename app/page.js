@@ -1,246 +1,121 @@
 import Link from "next/link";
 import QuoteForm from "@/components/QuoteForm";
-import {
-  Bolt, Shield, Cloud, Headset, Check, Doc, Bed, Arrow, Bell, Bag, Star,
-} from "@/components/Icons";
-import { LogoMark } from "@/components/Logo";
-import {
-  Section, Cards, Checks, Stats, Chips, Accordion, Reviews, Plans, CompareTable, Guides,
-} from "@/components/Sections";
+import { Check, Doc, Arrow } from "@/components/Icons";
+import { Section, Cards, Steps, Checks, Accordion, CtaBand } from "@/components/Sections";
 import { FillPhoto, Split } from "@/components/Photos";
-import * as C from "@/lib/content";
+import JsonLd from "@/components/JsonLd";
+import { need, steps, billIncludes, homeFaq } from "@/lib/content";
+import { cities, cityPath } from "@/lib/cities";
+import { posts } from "@/lib/blog";
+import { pageMeta, serviceSchema } from "@/lib/seo";
 
-const features = [
-  { icon: <Bolt width={34} height={34} />, t: "Instant Bill", t2: "Generation" },
-  { icon: <Shield width={34} height={34} />, t: "Claim Support", t2: "Made Easy" },
-  { icon: <Cloud width={38} height={38} />, t: "Download & Save", t2: "Your Bill" },
-  { icon: <Headset width={34} height={34} />, t: "24x7 Support", t2: "" },
+const description =
+  "Need a hotel bill for claim? We help you get a lost, duplicate or GST bill from the hotel where you stayed, and guide you through your company claim.";
+
+export const metadata = pageMeta({
+  title: "Hotel Bill for Claim: Get a Lost or Duplicate Bill",
+  description,
+  path: "/",
+});
+
+const services = [
+  { t: "Lost or duplicate hotel bill", d: "We ask the hotel where you stayed to find your bill and send you a copy.", href: "/lost-hotel-bill", more: "Get a duplicate bill" },
+  { t: "Hotel bill for reimbursement", d: "See which papers your accounts team checks, and fix what is missing.", href: "/hotel-bill-for-reimbursement", more: "See what you need" },
+  { t: "Hotel bill in PDF", d: "Find your PDF copy, or ask the hotel to email one for your expense app.", href: "/hotel-bill-pdf", more: "Get a PDF copy" },
+  { t: "Hotel GST bill", d: "Understand GST rates, GSTIN and what a company claim needs.", href: "/hotel-gst-bill", more: "Check GST details" },
+  { t: "Claim process help", d: "Our consultants explain the steps and help you write the claim.", href: "/hotel-claim-help", more: "Get claim help" },
+  { t: "Hotel bill format guide", d: "Check that your bill has every detail before you submit it.", href: "/hotel-bill-format", more: "Check your bill" },
 ];
 
-const why = ["Simple & Fast Process", "Accurate Bill Format", "Supports Claim Systems", "Free Forever"];
-
-const steps = [
-  { icon: <Bed width={34} height={34} />, a: "Enter Hotel Details", b: "& Stay Info" },
-  { icon: <Doc width={34} height={34} />, a: "Generate Bill", b: "Download PDF" },
-  { icon: <Check width={30} height={30} />, a: "Use for Claim", b: "& Reimbursement", dark: true },
-];
+const featured = ["how-to-claim-hotel-bill-from-company", "how-to-find-genuine-hotel-in-india", "things-to-check-before-booking-a-hotel"];
 
 export default function Home() {
   return (
     <>
-      {/* 1. HERO */}
+      <JsonLd data={serviceSchema({ name: "Hotel bill for claim", description, path: "/" })} />
       <section className="hero">
         <div className="hero-art">
           <FillPhoto name="hotel" eager sizes="(max-width: 760px) 100vw, 62vw" position="center 25%" />
         </div>
         <div className="wrap hero-in">
           <div className="hero-copy">
-            <span className="pill">Hotel Bill Claim in Pune</span>
             <h1>
-              Generate &amp; Claim
-              <br />
-              Your <em>Hotel Bill</em>
+              Get your <em>hotel bill for claim</em>
             </h1>
             <p className="lead">
-              Quickly create hotel bills, manage claims
-              <br />
-              and keep your records organized - made for Pune travellers.
+              Lost your bill or need a duplicate? We help you get it from the hotel where you stayed, and guide you
+              through your company&apos;s claim process.
             </p>
             <ul className="ticks">
-              <li><Check width={12} height={12} /> Easy to Use</li>
-              <li><Check width={12} height={12} /> 100% Free</li>
-              <li><Check width={12} height={12} /> Download Instantly</li>
+              <li><Check width={12} height={12} /> Bill comes from the hotel</li>
+              <li><Check width={12} height={12} /> Real stays only</li>
+              <li><Check width={12} height={12} /> Fee told before we start</li>
             </ul>
             <div className="hero-cta">
-              <Link href="#generate" className="btn btn-red">
-                <Doc width={20} height={20} /> Create Your Bill Now <Arrow width={16} height={16} />
+              <Link href="#request" className="btn btn-red">
+                <Doc width={20} height={20} /> Request My Hotel Bill <Arrow width={16} height={16} />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. FEATURE STRIP */}
-      <section className="wrap">
-        <div className="strip">
-          {features.map((f) => (
-            <div key={f.t} className="strip-item">
-              <span className="strip-ico">{f.icon}</span>
-              <p>
-                {f.t}
-                {f.t2 && <br />}
-                {f.t2}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. GENERATE + INVOICE */}
-      <section id="generate" className="wrap gen">
+      <section id="request" className="wrap gen">
         <div className="gen-form">
-          <QuoteForm />
+          <QuoteForm source="Home page - Request Hotel Bill" />
         </div>
         <div className="gen-room">
           <FillPhoto name="room" sizes="(max-width: 1060px) 1px, 760px" />
         </div>
-        <div className="invoice-wrap">
-          <div className="invoice">
-            <div className="inv-top">
-              <LogoMark size={44} />
-              <div>
-                <b>Hotel<i>Bill</i></b>
-                <small>Claim Made Easy</small>
-              </div>
-            </div>
-            <hr />
-            <h3>Hotel Invoice</h3>
-            <dl>
-              <dt>Hotel Name</dt><dd>: Grand Stay Hotel</dd>
-              <dt>Check-in Date</dt><dd>: 15-12-2026</dd>
-              <dt>Check-out Date</dt><dd>: 17-12-2026</dd>
-              <dt>Total Amount</dt><dd>: ₹ 8,500/-</dd>
-            </dl>
-            <hr />
-            <p className="thanks">Thank you for staying with us!</p>
-          </div>
-          <div className="seal">
-            <Star /><b>100%</b><span>Authentic<br />Bill</span>
-          </div>
+        <div className="need">
+          <h2>Keep these ready</h2>
+          <ul>{need.map((n) => <li key={n}><Check width={14} height={14} /> {n}</li>)}</ul>
         </div>
       </section>
 
-      {/* 4 + 5. WHY + HOW */}
-      <section className="wrap why-how">
-        <div id="why" className="why">
-          <h2>Why Choose HotelBill?</h2>
-          <ul>
-            {why.map((w) => (
-              <li key={w}>
-                <span><Check width={14} height={14} /></span> {w}
-              </li>
-            ))}
-          </ul>
-          <Bell className="why-bell" />
-        </div>
-        <div id="how" className="how">
-          <h2 className="ttl"><span>How It Works?</span></h2>
-          <p className="sub">Just 3 Easy Steps</p>
-          <div className="steps">
-            {steps.map((s, i) => (
-              <div className="step-wrap" key={s.a}>
-                <div className="step">
-                  <span className="num">{i + 1}</span>
-                  <span className={`step-ico${s.dark ? " dark" : ""}`}>{s.icon}</span>
-                  <p>
-                    {s.a}
-                    <br />
-                    {s.b}
-                  </p>
-                </div>
-                {i < 2 && <Arrow className="step-arrow" width={22} height={22} />}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. STATS */}
-      <Section title="Trusted by Travellers Across Pune" sub="Hotel bill and claim support for the city's business and leisure visitors.">
-        <Stats items={C.stats} />
+      <Section title="What is a hotel bill for claim?" narrow>
+        <p className="prose">
+          It is the bill you submit to get your hotel expense back, usually from your company after a work trip. It
+          should come from the hotel, match your real stay and show the amount you paid. If you have lost it or never
+          received it, the hotel is the right place to get a copy, and we can do the follow-up for you.
+        </p>
       </Section>
 
-      {/* 7. SERVICES */}
-      <Section tone="pink" title="Our Hotel Bill Services in Pune" sub="Everything you need to prepare and submit a hotel claim.">
-        <Cards items={C.services} />
+      <Section tone="pink" title="How we can help" sub="Choose what you need today.">
+        <Cards items={services} />
       </Section>
 
-      {/* 8. AUDIENCES */}
-      <Section title="Who Is HotelBill For?" sub="Anyone travelling to, from or within Pune.">
-        <Cards items={C.audiences} />
+      <Section id="how" title="How to get your hotel bill through us">
+        <Steps items={steps} />
+        <p className="note">
+          If the hotel cannot confirm your stay, we cannot provide a bill. We do not change dates or amounts.
+        </p>
       </Section>
 
-      {/* 9. PUNE HUBS */}
-      <Section tone="pink" title="Business Hubs in Pune We Support" sub="From IT parks to industrial belts and the city centre.">
-        <Cards items={C.hubs} cols={4} />
-      </Section>
-
-      {/* 10. AREAS */}
-      <Section title="Pune Areas We Cover" sub="Hotel bill help wherever you stay in and around Pune.">
-        <Chips items={C.areas} />
-      </Section>
-
-      {/* 11. BILL INCLUDES */}
-      <Section tone="pink" title="What Your Hotel Bill Includes" sub="A clear, claim-ready layout with every detail finance teams look for.">
+      <Section tone="pink" title="What a hotel bill should show" sub="Check these details before you submit your claim.">
         <Split name="paperwork">
-          <Checks items={C.billIncludes} cols={1} />
+          <Checks items={billIncludes} cols={1} />
         </Split>
       </Section>
 
-      {/* 12. COMPARE */}
-      <Section title="HotelBill vs Doing It Yourself" sub="See why travellers in Pune prefer a simple, guided process.">
-        <CompareTable rows={C.compare} />
+      <Section title="Hotel bill help in major cities" sub="We work with hotels across India. Start with your city.">
+        <ul className="chips">
+          {cities.map((c) => <li key={c.slug}><Link href={cityPath(c)}>Hotel bill in {c.name}</Link></li>)}
+        </ul>
+        <p className="center-link"><Link href="/cities">See all cities and areas →</Link></p>
       </Section>
 
-      {/* 13. PLANS */}
-      <Section tone="pink" title="Simple, Free-to-Start Pricing" sub="Ask for a quote with no obligation.">
-        <Plans items={C.plans} />
+      <Section tone="pink" title="Helpful guides for your next trip">
+        <Cards items={featured.map((s) => ({ t: posts[s].h1, d: posts[s].description, href: `/blog/${s}`, more: "Read the guide" }))} />
+        <p className="center-link"><Link href="/blog">See all guides →</Link></p>
       </Section>
 
-      {/* 14. DOCS */}
-      <Section title="Documents to Keep Ready for Your Claim" sub="A quick checklist before you submit to your company.">
-        <Checks items={C.docsChecklist} cols={2} />
+      <Section title="Questions about hotel bills for claim" narrow>
+        <Accordion items={homeFaq} />
+        <p className="center-link"><Link href="/faq">Read more questions →</Link></p>
       </Section>
 
-      {/* 15. SECURITY */}
-      <Section tone="pink" title="Privacy, Security & Speed" sub="Your details are handled with care.">
-        <Cards items={C.security} cols={4} />
-      </Section>
-
-      {/* 16. TIPS */}
-      <Section title="6 Tips for Faster Reimbursement" sub="Small habits that help claims clear quickly.">
-        <Cards items={C.tips} />
-      </Section>
-
-      {/* 17. HR */}
-      <Section tone="pink" title="Built for HR & Admin Teams in Pune" sub="Support for companies that manage regular business travel.">
-        <Cards items={C.hr} cols={4} />
-      </Section>
-
-      {/* 18. PROMISE */}
-      <Section title="Our Promise to You" sub="Four commitments behind every request.">
-        <Cards items={C.promise} cols={4} />
-      </Section>
-
-      {/* 19. REVIEWS */}
-      <Section tone="pink" title="What Our Users Say" sub="Trusted by Thousands of Travelers & Professionals">
-        <Reviews />
-      </Section>
-
-      {/* 20. GUIDES */}
-      <Section title="Helpful Guides" sub="Short reads to make your next claim easier.">
-        <Guides items={C.guides} />
-      </Section>
-
-      {/* 21. FAQ PREVIEW */}
-      <Section tone="pink" title="Quick Answers" sub="The questions we hear most from Pune travellers." narrow>
-        <Accordion items={C.homeFaq} />
-        <p className="center-link"><Link href="/faq">See all FAQs →</Link></p>
-      </Section>
-
-      {/* 22. HELP BANNER */}
-      <section className="help">
-        <div className="wrap help-in">
-          <Bag className="help-bag" />
-          <div>
-            <h2>Need Help?</h2>
-            <p>Our support team is here for you 24x7.</p>
-          </div>
-          <Link href="/contact" className="btn btn-white">
-            Contact Us <Arrow width={16} height={16} />
-          </Link>
-        </div>
-      </section>
+      <CtaBand href="#request" />
     </>
   );
 }
